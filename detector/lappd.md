@@ -248,14 +248,52 @@ Integration was staged through five phases:
 
 ## Operational Status
 
-As of He 2024 (June 2024):
+As of July 2025 (Feng 2026 / end of thesis dataset):
 
-- 1 LAPPD deployed since March 2022
-- Beam spill signal confirmed
-- LAPPD datastream integration with full ANNIE DAQ in progress
-- Phase II goal: 5 LAPPDs total
+- **5 unique LAPPDs** deployed across ANNIE's history (serials #40, #63, #64, #39, #58, #151)
+- Up to **4 LAPPDs deployed simultaneously** (four-LAPPD configuration, final weeks of 2025 beam year)
+- **3,884,299 total events** collected May 2022 – July 2025; 7.364 × 10²⁰ PoT
+- **First detection of Cherenkov light from beam neutrino interactions using an LAPPD** confirmed (Adams et al. 2025)
+- **EBV2** (centralized event builder) operational; 8.26% more events loaded vs. EBV1; 115% more events with PMT cluster
+- Timing corrections fully implemented: GPS/PPS matching, missing ACDC ticks correction, BRF beam jitter correction
 
-> See Yue's dissertation (forthcoming) for updated operational status and multi-LAPPD running.
+### PAL — Packaged ANNIE LAPPD
+
+The complete LAPPD subsystem deployed in ANNIE is called a **PAL** (Packaged ANNIE LAPPD). Each PAL consists of:
+- One LAPPD assembly (the tile itself, in the watertight housing)
+- Two ACDC waveform digitizer cards (30 channels each; covers all 28 strips + 2 spares)
+- One LVHV board (high voltage + low voltage)
+- One trigger/pickup board
+- Waterproof signal and power cables
+
+### LAPPD Deployment Timeline
+
+| Calendar period | Runs | PoT (×10²⁰) | Active LAPPDs | Notes |
+|-----------------|------|-------------|---------------|-------|
+| 2022.5–2023.2 | 3528–4173 | 1.763 | **40** | First ANNIE LAPPD dataset |
+| 2023.3–2023.5 | 4208–4314 | 0.510 | **40** | SANDI I concurrent |
+| 2023.2–2023.7 | 4180–4208, 4316–4450 | 0.648 | **40**, 64, 63 | First 3-LAPPD period; LAPPD 40 ACDC swapped |
+| 2024.3–2024.5 | 4763–4810 | 0.493 | **64**, 58, 39 | 3-LAPPD; new LAPPD set |
+| 2024.5–2024.7 | 4810–4965 | 0.801 | **64**, 58, 39 | MRD malfunctioning |
+| 2024.10–2025.2 | 5081–5328 | 0.775 | **64**, 58, 39 | SANDI II; 64 and 39 briefly removed |
+| 2024.12–2025.7 | 5329–5668 | 2.374 | **64**, 58, 39, 151 | 4-LAPPD running |
+
+Bold = primary/center LAPPD for that period. See individual LAPPD articles for pedigree and performance details.
+
+### Individual LAPPD Articles
+
+- [LAPPD #40](lappd-40.md) — first deployed; C5 glass; retired June 2023 (aging)
+- [LAPPD #63](lappd-63.md) — brief deployment June–July 2023; low performance
+- [LAPPD #64](lappd-64.md) — primary LAPPD 2024–2025; center position
+- [LAPPD #39](lappd-39.md) — lower left position 2024–2025
+- [LAPPD #58](lappd-58.md) — upper right position; C14 glass; no aging observed
+- [LAPPD #151](lappd-151.md) — brief deployment final weeks 2025 beam year
+
+### PMT Rotation Issue (April 2025)
+
+A structural problem with PMT mounting was discovered in April 2025: the polypropylene screws in Watchboy and Watchman PMT holders failed due to buoyancy shear force exceeding the screw's rated strength (10.9 MPa applied, only 3 MPa allowed). Middle rows of barrel PMTs rotated ~90° upward in the tank. A rough correction — rotating PMTs by 53° in Monte Carlo tuning — provides reasonable agreement with data. This is relevant to LAPPD shadowing studies since the PMT geometry affects the shadowing map comparison between data and simulation.
+
+The 2025 total PMT count is **172** (20 bottom, 20 top, 122 barrel), not the 128 previously cited.
 
 ---
 
