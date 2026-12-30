@@ -6,17 +6,20 @@ links_to:
   - detector/lappd-pedestals.md
   - detector/lappd-baseline.md
   - detector/lappd-ring-buffer-wraparound.md
+  - detector/lappd-trigger-pickup.md
+  - software/annietree-lappd-waveforms.md
   - projects/active.md
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 sources:
   - "LAPPDrawdata_analyzer project: lappd_sim.py, estimator_study.py (Dec 2026)"
+  - "ANNIETree_5154.root (run 5154, Dec 2024)"
 ---
 
 # LAPPD Waveform Cleaning: Method and Simulator
 
 **Domain:** Software  
-**Links to:** [LAPPD Pedestals](../detector/lappd-pedestals.md) · [LAPPD Baseline](../detector/lappd-baseline.md) · [Ring-Buffer Wraparound](../detector/lappd-ring-buffer-wraparound.md) · [Active Projects](../projects/active.md)  
-**Last updated:** 2026-12-29
+**Links to:** [LAPPD Pedestals](../detector/lappd-pedestals.md) · [LAPPD Baseline](../detector/lappd-baseline.md) · [Ring-Buffer Wraparound](../detector/lappd-ring-buffer-wraparound.md) · [Trigger Pickup](../detector/lappd-trigger-pickup.md) · [ANNIETree Waveforms](annietree-lappd-waveforms.md) · [Active Projects](../projects/active.md)  
+**Last updated:** 2026-12-30
 
 ---
 
@@ -29,12 +32,73 @@ The goal is to measure pedestal errors and baseline movement in data that also c
 | [Pedestal](../detector/lappd-pedestals.md) | Fixed to a physical cell; jagged from cell to cell |
 | [Baseline](../detector/lappd-baseline.md) | One value per event and channel |
 | Radio-frequency (RF) and sinusoidal noise | Smooth in time, shared by many channels, different phase in each event |
+| [Trigger pickup](../detector/lappd-trigger-pickup.md) | Fixed relative to the trigger; similar shape in every event |
 | Pulses | Localized (1–2 ns wide), seen at both ends of a strip |
 | [Stopping-point glitch](../detector/lappd-ring-buffer-wraparound.md) | Fixed relative to where the ring stopped |
 
-Pedestals must be studied in **raw cell order**. Time alignment rotates each event by a different amount and smears anything fixed to a cell.
+Pedestals must be studied in **physical cell order**. Trigger alignment rotates each event by a different amount and smears anything fixed to a cell. The terms used here for cell, trigger-aligned and time order are defined in [Three Ways to Order the Samples](../detector/lappd-ring-buffer-wraparound.md#three-ways-to-order-the-samples).
 
 The working preference is to **start with medians and add complexity only where they fail**. A joint fit, or a neural network for pulse shapes, remains an option for busy events and RF noise. A general-purpose denoising network is a poor starting point because it can absorb pedestals and pulses together.
+
+## Current Procedure (30 December 2026)
+
+This has been tested on run 5154, LAPPDs 39 and 58. Everything is learned separately for each LAPPD, using half the events with a trigger pulse (channel 59 above 150 mV after baseline subtraction). It is tested on the other half.
+
+**This version is written for run 5154, whose file is in trigger-aligned order.** Raw files start in cell order and need the changes listed under [Changes for raw files](#changes-for-raw-files).
+
+**Prepare:** put each trace in time order, from the oldest sample to the newest. In this file that is the same rotation for every event, because the events are already aligned with each other.
+
+**Learn:**
+
+1. **Pickup shape:** subtract each trace's baseline, then take the median over events at each sample, separately for each channel.
+2. **Residual pedestals** (strips 1–14 only): subtract the baseline, pickup shape and side median, limit what is left to ±6 mV, undo the trigger alignment to recover the cell sequence, and average over events for each cell.
+
+**Apply, in this order:**
+
+1. **Baseline:** subtract the median of the quiet period 10–13 ns before the trigger, before the pulses arrive (aligned samples 130–159 in this file).
+2. **Residual pedestals:** subtract the learned value for each cell.
+3. **Pickup shape:** subtract each channel's shape at full size. Skip this for events with no trigger pulse.
+4. **Side median:** at each sample, subtract the median of the 28 strips on that side.
+
+### Changes for raw files
+
+These steps are planned and have not been tested:
+
+1. **Pedestals first,** directly in cell order. No realignment is needed.
+2. **Find the stopping point in each event** from the timestamp bits plus the board's fixed offset, and check it against the trigger edge.
+3. **Put the trace in time order.** The quiet period for the baseline is then near the start of every trace.
+4. **Baseline and pickup** as above, with events lined up by the stopping point or trigger edge.
+5. **Return to cell order** if the output should stay in the raw layout.
+
+The alignment in steps 2–4 is temporary and internal. It does not define absolute time.
+
+### Results
+
+Noise on side 1, strips 1–14, during the pickup, for events not used in learning (RMS after limiting values to ±15 mV):
+
+| After this step | LAPPD 39 | LAPPD 58 |
+|---|---|---|
+| As stored | 5.07 mV | 5.26 mV |
+| Baseline | 4.64 mV | 5.02 mV |
+| Residual pedestals | 4.64 mV | 5.01 mV |
+| Pickup shape | 2.23 mV | 3.27 mV |
+| Side median | 1.68 mV | 2.97 mV |
+
+Simulated 30 mV pulses added to real events kept about 99% of their height.
+
+### Known weaknesses
+
+- **Side median and busy events.** When many strips have pulses, the quiet strips dip together and the median follows them, creating false bumps of up to about 4 mV.
+- **Over-correction near the pulses.** The pickup shape includes a dip of about 1 mV that seems to come from pulses, not the trigger.
+- **All strips are treated alike,** although some have almost no pickup and some are dead.
+- **Hand-set values:** the stopping point, quiet period and thresholds.
+
+Starting the pickup steps at about −3 ns, just before the main wobble, may fix the first two. This is untested.
+
+### Other artifacts, not yet corrected
+
+- **Dips on quiet strips.** In busy events, strips without pulses dip by roughly 5–10 mV at the same time as the pulses. This looks like crosstalk. It has been seen in example events but not measured systematically.
+- **One-sample spikes.** On LAPPD 58, rows 3, 19, 25 and 36 each have one in about 90% of events, moving between cells, which suggests a readout fault. On LAPPD 39, row 33 has one in about 9% of events, mostly in one cell. Replacing them with the average of the neighbouring samples should work.
 
 ## Simulator
 
@@ -45,11 +109,12 @@ The `LAPPDrawdata_analyzer` project contains a simulator (`lappd_sim.py`) that g
 - The stopping-point glitch is one sample wide; in data it spans about 12.
 - The simulated trigger pulse has a real falling edge. In data that edge appears to be the stopping point.
 - The longer 255 → 0 gap is missing.
-- The residual pedestal (0.45 mV) is probably too large, because it was tuned to a pattern that was mostly the stopping-point glitch.
+- The residual pedestal (0.45 mV) is too large. It was tuned to a pattern that was mostly the stopping-point glitch; run 5154 shows 0.13–0.18 mV.
+- Trigger pickup, the largest effect in real data, is missing, as are crosstalk and one-sample spikes.
 
 ## Estimator Results (Simulation Only)
 
-These come from 600 simulated events per case, with 5–10 mV RF bursts present in about half of events. They compare methods and are not predictions for real data.
+These come from 600 simulated events per case, with 5–10 mV RF bursts present in about half of events. They compare methods and are not predictions for real data. In particular, the simulation has no trigger pickup, so its result for the median of the whole trace does not carry over (see [LAPPD Baseline](../detector/lappd-baseline.md)).
 
 **Baseline error**, RMS over events and strips, with the fraction of traces wrong by more than 2 mV:
 
@@ -73,9 +138,10 @@ As a rough estimate, a 0.5 mV baseline error on a 20 mV pulse changes the pulse 
 
 ## Next Steps
 
-1. Obtain raw ADC data, before pedestal subtraction and alignment, with timestamps and trigger-bin information. Run 5154 and the October 2024 pedestal run are good candidates.
-2. Locate the stopping point and test the reorder-and-exclude steps.
-3. Histogram pulse peaks and stopping points by cell number.
-4. Compare residual pedestals from early and late parts of a run.
-5. Compare the median baseline with the current tool, trace by trace.
-6. Correct the simulator problems listed above.
+1. Build a reusable toolkit: `learn` a calibration from a run, `apply` it, and `check` it on events not used in learning.
+2. Add spike removal, then a side median that leaves out strips with pulses. Keep each change only if the checks improve.
+3. Adapt the procedure to raw files, where cell numbers are known but events must be aligned.
+4. Find the second readout board's timestamp, so that pedestals on strips 15–28 can be tested.
+5. Find out what varies from event to event in LAPPD 58, and measure the crosstalk.
+6. Check whether the pickup shape and pedestals hold in other runs.
+7. Correct the simulator problems listed above.

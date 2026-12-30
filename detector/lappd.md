@@ -9,8 +9,9 @@ links_to:
   - detector/lappd-pedestals.md
   - detector/lappd-baseline.md
   - detector/lappd-ring-buffer-wraparound.md
+  - detector/lappd-trigger-pickup.md
   - physics/neutrino-interactions.md
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 sources:
   - "He, Julie. LAPPD Integration in ANNIE. UC Davis PhD Dissertation, 2024. Ch. 4."
   - "He, Julie. LAPPD Integration in ANNIE. UC Davis PhD Dissertation, 2024. Appendices A–B."
@@ -20,7 +21,7 @@ sources:
 
 **Domain:** Detector  
 **Links to:** [Photon Detection Overview](photon-detection-system.md) · [Trigger System](trigger-system.md) · [ToolAnalysis](../software/toolanalysis.md)  
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ---
 
@@ -340,6 +341,7 @@ The ten LAPPD cables had already been spliced and terminated at the wet (tank) e
 - [LAPPD Pedestals](lappd-pedestals.md) — PSEC4 cell offsets, residuals and stability
 - [LAPPD Baseline](lappd-baseline.md) — start-up ramp and baseline variation
 - [LAPPD Ring-Buffer Wraparound](lappd-ring-buffer-wraparound.md) — the discontinuity seen in all channels
+- [LAPPD Trigger Pickup](lappd-trigger-pickup.md) — the trigger-locked wobble on the strips
 - [Photon Detection System](photon-detection-system.md) — full PMT inventory and hybrid photon detection architecture
 - [Trigger System](trigger-system.md) — global ANNIE trigger and LAPPD event matching
 - [ToolAnalysis](../software/toolanalysis.md) — modular DAQ and reconstruction framework

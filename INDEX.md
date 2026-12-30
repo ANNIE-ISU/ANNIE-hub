@@ -2,7 +2,7 @@
 
 **Purpose:** This is the primary entry point for all AI agents and human collaborators working on the ANNIE experiment at Iowa State University. Start here. Every article in this knowledge base is reachable from this index.
 
-**Last updated:** 2026-12-29  
+**Last updated:** 2026-12-30  
 **Maintained by:** ANNIE ISU Group (PI: Matt Wetstein, wetstein@iastate.edu)
 
 ---
@@ -27,6 +27,7 @@
 - [LAPPD Pedestals](detector/lappd-pedestals.md) — fixed cell offsets, residuals, stability
 - [LAPPD Baseline](detector/lappd-baseline.md) — start-up ramp, discrete levels, channel offsets
 - [LAPPD Ring-Buffer Wraparound](detector/lappd-ring-buffer-wraparound.md) — the stopping-point discontinuity and how to treat it
+- [LAPPD Trigger Pickup](detector/lappd-trigger-pickup.md) — the trigger-locked wobble on the strips, and its removal
 
 ### ⚛️ Physics
 *The science ANNIE is designed to measure.*
@@ -41,7 +42,8 @@
 - [Software Overview](software/overview.md) — software ecosystem map
 - [DAQ System](software/daq-system.md) — data acquisition, readout, online monitoring
 - [Simulation Framework](software/simulation-framework.md) — Monte Carlo, geometry, digitization
-- [LAPPD Waveform Cleaning](software/lappd-waveform-cleaning.md) — method, simulator, estimator comparison
+- [LAPPD Waveform Cleaning](software/lappd-waveform-cleaning.md) — current procedure, results, simulator
+- [LAPPD Waveforms in ANNIETree](software/annietree-lappd-waveforms.md) — row layout, strip pairing, sample order
 
 ### 📋 Projects
 *Active research threads and completed work.*
