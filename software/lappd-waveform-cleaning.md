@@ -42,7 +42,7 @@ The working preference is to **start with medians and add complexity only where 
 
 ## Code
 
-The procedure below is implemented in the Python package [`lappd-clean`](../packages/lappd-clean/README.md). It leaves the raw data unchanged and stores multiplicative, additive and timing corrections separately; one [formula](../packages/lappd-clean/FORMAT.md) combines them into clean waveforms. The new raw file format needs one more reader, which is waiting for a sample file.
+The procedure below is implemented in the Python package [`lappd-clean`](https://github.com/ANNIE-ISU/lappd-clean). It leaves the raw data unchanged and stores multiplicative, additive and timing corrections separately; one [formula](https://github.com/ANNIE-ISU/lappd-clean/blob/main/FORMAT.md) combines them into clean waveforms. The new raw file format needs one more reader, which is waiting for a sample file.
 
 ## Current Procedure (30 December 2026)
 
