@@ -33,7 +33,7 @@ The baseline is the overall level of a channel's trace in one event: where it si
 
 ### Start-up ramp
 
-A 60,000-event pedestal run, reported on 31 October 2024, followed one channel and one sample over time. *(Attribution to confirm: probably Marvin's study.)*
+A 60,000-event pedestal run, reported on 31 October 2024, followed one channel and one sample over time. This was Marvin's study.
 
 - The reading started roughly **500 ADC counts (150 mV) low** and rose to its working level, mostly within the first ~15 seconds.
 - In the first run it then fell by about 60 counts (18 mV) over roughly 40 minutes.

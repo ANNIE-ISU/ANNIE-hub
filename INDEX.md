@@ -44,6 +44,7 @@
 - [Simulation Framework](software/simulation-framework.md) — Monte Carlo, geometry, digitization
 - [LAPPD Waveform Cleaning](software/lappd-waveform-cleaning.md) — current procedure, results, simulator
 - [LAPPD Waveforms in ANNIETree](software/annietree-lappd-waveforms.md) — row layout, strip pairing, sample order
+- [`lappd-clean` package](packages/lappd-clean/README.md) — Python code for cleaning LAPPD waveforms
 
 ### 📋 Projects
 *Active research threads and completed work.*

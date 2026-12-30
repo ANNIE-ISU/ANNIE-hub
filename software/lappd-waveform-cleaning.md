@@ -40,6 +40,10 @@ Pedestals must be studied in **physical cell order**. Trigger alignment rotates 
 
 The working preference is to **start with medians and add complexity only where they fail**. A joint fit, or a neural network for pulse shapes, remains an option for busy events and RF noise. A general-purpose denoising network is a poor starting point because it can absorb pedestals and pulses together.
 
+## Code
+
+The procedure below is implemented in the Python package [`lappd-clean`](../packages/lappd-clean/README.md). It leaves the raw data unchanged and stores multiplicative, additive and timing corrections separately; one [formula](../packages/lappd-clean/FORMAT.md) combines them into clean waveforms. The new raw file format needs one more reader, which is waiting for a sample file.
+
 ## Current Procedure (30 December 2026)
 
 This has been tested on run 5154, LAPPDs 39 and 58. Everything is learned separately for each LAPPD, using half the events with a trigger pulse (channel 59 above 150 mV after baseline subtraction). It is tested on the other half.
@@ -55,26 +59,26 @@ This has been tested on run 5154, LAPPDs 39 and 58. Everything is learned separa
 
 **Apply, in this order:**
 
-1. **Baseline:** subtract the median of the quiet period 10–13 ns before the trigger, before the pulses arrive (aligned samples 130–159 in this file).
-2. **Residual pedestals:** subtract the learned value for each cell.
-3. **Pickup shape:** subtract each channel's shape at full size. Skip this for events with no trigger pulse.
-4. **Side median:** at each sample, subtract the median of the 28 strips on that side.
+1. **Residual pedestals:** subtract the learned value for each cell.
+2. **Spikes:** replace one-sample spikes with the mean of the neighbouring samples.
+3. **Baseline:** subtract the median of a 30-sample quiet period near the start of the recording, before the pulses arrive.
+4. **Pickup shape:** from 3 ns before the trigger, subtract each channel's shape at full size. Skip this for events with no trigger pulse.
+5. **Side median:** over the same period, subtract the median of the strips on that side at each sample. Dead and edge strips are left out.
 
 ### Changes for raw files
 
-These steps are planned and have not been tested:
+The package follows these steps. They have been tested on simulated raw data and on real events rearranged into raw order, but not on a real raw file:
 
 1. **Pedestals first,** directly in cell order. No realignment is needed.
 2. **Find the stopping point in each event** from the timestamp bits plus the board's fixed offset, and check it against the trigger edge.
 3. **Put the trace in time order.** The quiet period for the baseline is then near the start of every trace.
 4. **Baseline and pickup** as above, with events lined up by the stopping point or trigger edge.
-5. **Return to cell order** if the output should stay in the raw layout.
 
 The alignment in steps 2–4 is temporary and internal. It does not define absolute time.
 
 ### Results
 
-Noise on side 1, strips 1–14, during the pickup, for events not used in learning (RMS after limiting values to ±15 mV):
+These are from the first version, before spike removal and with the pickup steps applied to the whole trace. The package gives the same noise during the pickup. Noise on side 1, strips 1–14, during the pickup, for events not used in learning (RMS after limiting values to ±15 mV):
 
 | After this step | LAPPD 39 | LAPPD 58 |
 |---|---|---|
@@ -84,21 +88,18 @@ Noise on side 1, strips 1–14, during the pickup, for events not used in learni
 | Pickup shape | 2.23 mV | 3.27 mV |
 | Side median | 1.68 mV | 2.97 mV |
 
-Simulated 30 mV pulses added to real events kept about 99% of their height.
+In the current version, simulated 30 mV pulses added to real events keep 98–99% of their height during the pickup and all of it before the pickup.
 
 ### Known weaknesses
 
-- **Side median and busy events.** When many strips have pulses, the quiet strips dip together and the median follows them, creating false bumps of up to about 4 mV.
-- **Over-correction near the pulses.** The pickup shape includes a dip of about 1 mV that seems to come from pulses, not the trigger.
-- **All strips are treated alike,** although some have almost no pickup and some are dead.
-- **Hand-set values:** the stopping point, quiet period and thresholds.
+- **Side median and busy events.** When many strips have pulses, the quiet strips dip together and the median follows them, creating false bumps of up to about 4 mV. This now affects only pulses that arrive after the pickup starts.
+- **More noise under the first pulses.** Starting the pickup steps 3 ns before the trigger leaves the first pulses untouched, but also leaves the noise shared across a side: 1.4 mV instead of 1.1 mV on LAPPD 39. This is one setting, `pickup_lead_ns`.
+- **Hand-set values:** the quiet period and thresholds. The stopping point is now measured.
 
-Starting the pickup steps at about −3 ns, just before the main wobble, may fix the first two. This is untested.
+### Other artifacts
 
-### Other artifacts, not yet corrected
-
-- **Dips on quiet strips.** In busy events, strips without pulses dip by roughly 5–10 mV at the same time as the pulses. This looks like crosstalk. It has been seen in example events but not measured systematically.
-- **One-sample spikes.** On LAPPD 58, rows 3, 19, 25 and 36 each have one in about 90% of events, moving between cells, which suggests a readout fault. On LAPPD 39, row 33 has one in about 9% of events, mostly in one cell. Replacing them with the average of the neighbouring samples should work.
+- **Dips on quiet strips.** In busy events, strips without pulses dip by roughly 5–10 mV at the same time as the pulses. This looks like crosstalk. It has been seen in example events but not measured systematically, and is not corrected.
+- **One-sample spikes.** On LAPPD 58, rows 3, 19, 25 and 36 each have one in about 90% of events, moving between cells, which suggests a readout fault. On LAPPD 39, row 33 has one in about 9% of events, mostly in one cell. These are now patched; on LAPPD 58 row 25, the typical worst sample falls from about 350 mV to 6 mV.
 
 ## Simulator
 
@@ -138,10 +139,10 @@ As a rough estimate, a 0.5 mV baseline error on a 20 mV pulse changes the pulse 
 
 ## Next Steps
 
-1. Build a reusable toolkit: `learn` a calibration from a run, `apply` it, and `check` it on events not used in learning.
-2. Add spike removal, then a side median that leaves out strips with pulses. Keep each change only if the checks improve.
-3. Adapt the procedure to raw files, where cell numbers are known but events must be aligned.
-4. Find the second readout board's timestamp, so that pedestals on strips 15–28 can be tested.
+1. Write the raw-file reader and test the package on real raw data.
+2. Include both readout boards' timestamps in the raw files, so that pedestals on strips 15–28 can be tested.
+3. Store the corrections as a layer in the final ROOT-tree format, matched by run and event number.
+4. Add measured cell gains and cell widths.
 5. Find out what varies from event to event in LAPPD 58, and measure the crosstalk.
 6. Check whether the pickup shape and pedestals hold in other runs.
 7. Correct the simulator problems listed above.

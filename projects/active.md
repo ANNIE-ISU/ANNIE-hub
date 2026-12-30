@@ -44,7 +44,7 @@
 **Needs next:** Raw ADC data taken before pedestal subtraction and time alignment.  
 **Depends on:** Nothing — foundational  
 **Enables:** All data-driven work (Threads 1, 4, 5, 6, 7, 8)  
-**Repo:** *[add]*
+**Repo:** [`lappd-clean`](../packages/lappd-clean/README.md)
 
 ---
 

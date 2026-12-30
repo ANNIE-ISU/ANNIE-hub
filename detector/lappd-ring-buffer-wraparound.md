@@ -36,7 +36,7 @@ sources:
 | Size | About 7–10 corrupted samples | A gap of about 530–605 ps instead of about 100 ps |
 | Remedy | Put in time order, then exclude the end | Correct the sample times |
 
-The sizes in the table are from Angelico 2020, measured on Rev B ACDC boards (one channel there gave 480 ps).
+The sizes in the table are from Angelico 2020, measured on Rev B ACDC boards (one channel there gave 480 ps). ANNIE's deployed boards are also Rev B.
 
 ## Three Ways to Order the Samples
 
@@ -124,4 +124,3 @@ To check, histogram pulse peaks and stopping points by physical cell number. The
 
 - What is the fixed offset for each board and firmware version in use?
 - Is the trigger still clocked at 320 MHz?
-- Which ACDC revision is deployed? The [LAPPD](lappd.md) page lists Rev B, but the group's DAQ code is the `acdc-daq-revc` repository. This decides whether the 530–605 ps figure applies.
