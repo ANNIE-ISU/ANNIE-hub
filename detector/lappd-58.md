@@ -25,7 +25,7 @@ sources:
 | Incom serial number | #58 |
 | MCP substrate | Low-alkali **C14 glass** |
 | ANNIE PAL designation | PAL with LAPPD 58 |
-| Deployment period | March 2024 – July 2025 |
+| Deployment period | May 2024 – present (longest continuous ANNIE LAPPD deployment) |
 | Deployment position | **Upper right** in multi-LAPPD running (confirmed in Feng 2026 Fig. 7.34) |
 | Status | **Active through end of 2025 beam year** |
 
@@ -33,7 +33,7 @@ sources:
 
 ## History and Deployment
 
-LAPPD #58 was first deployed in ANNIE in **March 2024** as part of the transition to multi-LAPPD running, alongside LAPPDs #64 and #39. It operated continuously through **July 2025**:
+LAPPD #58 was first deployed in ANNIE in **May 2024** as part of the transition to multi-LAPPD running, alongside LAPPDs #64 and #39. It operated through **at least January 2026** (with brief interruptions for maintenance):
 
 | Period | Runs | Events | PoT (×10²⁰) | Config |
 |--------|------|--------|-------------|--------|
@@ -96,6 +96,65 @@ LAPPD #58 is the subject of detailed shadowing studies in Feng 2026, Ch. 7 (§7.
 2. **Temperature sensitivity discovery**: ~15% performance variation with 4 °C temperature change is a new operational constraint.
 3. **Highest-statistics single-LAPPD dataset** in ANNIE (through 2025 beam year).
 4. **Demonstrated reliability** across two full beam years without hardware failure.
+
+---
+
+
+---
+
+## Operational History (from Slack)
+
+*Source: ANNIE #lappd-sc, #shift, #sciboone_hall channels, 2024–2026.*
+
+### Lab preparation — February–May 2024
+- **March 13, 2024**: Two pogo pins replaced; one disconnected diode fixed.
+- **April 22, 2024**: Trigger board testing — perfect coincidence between injected signal and trigger output in all channels.
+- **May 15, 2024**: First deployment! Nominal settings: HV = 2400 V, VRef = 2.992 V, DAC0 = 1.233, DAC1 = 1.222.
+
+### Three-LAPPD configuration — May 2024
+From May 16, 2024, three LAPPDs were in the tank:
+- LAPPD #64 (Board 0, ACC1)
+- LAPPD #39 (Board 4, ACC1)
+- **LAPPD #58 (Board 2, ACC13 — separate ACC)**
+
+LAPPD #58 was placed on a separate ACC (ACC13) from LAPPDs #39 and #64.
+
+### October 2024: Power outage recovery
+After a prolonged power outage (~1.5 days), LAPPD #58 LV reads −6V. Removed October 4; works fine in lab 6.
+
+**Diagnosis of LV readback failure (thermal sensitivity):** The LVHV electronics show a temperature-dependent LV readback failure — works at warm lab temperatures, fails in cold tank water. Marvin Ascencio confirmed: *"LAPPD 58 returned to normal after two hours of LV being off."*
+
+**Standard recovery procedure:**
+1. Power off LV, leave power relays on for ~2 hours (to warm electronics).
+2. Ramp HV in 500V steps.
+3. Nominal settings: HV = 2400V (or 2550V in some periods), VRef = 2.992V, DAC0 = 1.233, DAC1 = 1.222.
+
+LAPPD #58 redeployed **October 8, 2024**.
+
+### October 22, 2024: 12V cable resoldering
+The 12V cable to the breakout box needed resoldering. LAPPD #58 briefly offline.
+
+### Continuous deployment record
+Cathal Sweeney confirmed September 16, 2025: LAPPD #58 had been deployed continuously since **May 15, 2024**, except for a ~2 week period during the beam shutdown. This is the longest continuous deployment of any ANNIE LAPPD.
+
+### Recurring salt bridge alarms
+The salt bridge resistance showed gradual aging and thermal variation, triggering hard shutdowns on multiple occasions:
+- Multiple instances in late 2024, 2025, and early 2026.
+- These were typically thermal effects (resistance drops with temperature), not water leaks.
+- Humidity inside the housing remained low throughout.
+- Fix: Set salt bridge resistance alarm limit well below (not close to) the typical operating value.
+
+### January 2026: Intermittent data issues
+LAPPD #58 showed intermittent data-taking failures in early January 2026. Salt bridge resistance dropped near-zero (reported January 8, 2026), but no water ingress confirmed. Status as of February 2026: operational.
+
+### ACDC assignments
+From November 2021 Slack discussions — LAPPD #58 was assigned ACDC 23 (top) and ACDC 30 (bottom) **after LAPPD #40's retirement** (these were LAPPD #40's original ACDCs). Swapped order worked from December 2024 onward.
+
+### DAC threshold settings
+Default thresholds changed over time for optimal performance:
+- May 2024 initial: DAC0 = 1.233, DAC1 = 1.222, VRef = 2.992V
+- May 2025 documented: DAC0 = 1.223, DAC1 = 1.230, VRef = 2.981V
+- Single channel threshold: typically 20–25 mV (raised to 25 mV in December 2024)
 
 ---
 

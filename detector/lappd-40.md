@@ -104,6 +104,41 @@ LAPPD #40's experience provided the **first in-situ measurement of this aging ef
 
 ---
 
+
+---
+
+## Operational History (from Slack)
+
+*Source: ANNIE #lappd-sc, #shift, #sciboone_hall channels, 2022–2024.*
+
+### First deployment and first neutrinos
+LAPPD #40 was first operated standalone at SciBooNE Hall starting **March 29–30, 2022**. On **April 15, 2022**, Matt Wetstein announced in #general: *"first neutrinos ever seen on an LAPPD"* — the first time any LAPPD detected a neutrino interaction signal in an operating experiment.
+
+### ACDC assignments
+Confirmed from February 2023 Slack discussions:
+- **ACDC 23** = top board
+- **ACDC 30** = bottom board
+
+### Aging diagnosis via rate comparison
+Yue Feng compared event rates in July 2023:
+- Run 3828 (June 2022): **1,055 events / 5 hours**
+- Run 4441 (later): **752 events / 5.75 hours** — already declining
+
+By July 21, 2023, the contrast with other LAPPDs was extreme: LAPPD #40 ~2 events per period vs. LAPPD #64 ~9,500 events. Amanda Weinstein noted it was likely to be pulled from the tank within days.
+
+### Removal and inspection
+- **September 21, 2023**: Backplate removed; photos show rust and salt deposits on external housing.
+- Dark box tests October 2023: visible at 2400–2430 V only; nothing at nominal 2350 V.
+- **MCP resistances (October 2023):** MCP1 = 9.36 MΩ, MCP2 = 10.3 MΩ
+- **December 7, 2023**: Handed to Albert for disassembly and shipment to Incom.
+- **Final MCP measurement (December 12, 2023):** MCP1 ≈ 2 MΩ (Incom reference: 12.4 MΩ), non-linear — clearly dead.
+- **January 4, 2024**: Shipped back to Incom.
+
+### Trigger card inspection
+March 26, 2024: Inspection of LAPPD #40's trigger card revealed multiple missing components. This was initially alarming, but the board was an earlier layout version — not all missing locations were populated on that design. U15 chip was confirmed missing regardless.
+
+---
+
 ## Notes for Future Work
 
 - Incom testing documents for LAPPD #40 (pre-delivery) have not yet been ingested; will add QE maps, gain uniformity, and MCP resistance.

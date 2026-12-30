@@ -24,12 +24,12 @@ sources:
 | Field | Value |
 |-------|-------|
 | Incom serial number | #64 |
-| MCP substrate | Not specified in Feng 2026 (expected low-alkali based on production timeline) |
+| MCP substrate | Mixed: one **C14 glass** (low-alkali) + one **C5 glass** (high-alkali); MCP2 likely C5 (confirmed June 2025) |
 | ANNIE PAL designation | PAL with LAPPD 64 |
 | Initial deployment | June 2023 (with hardware problems) |
-| Primary deployment | March 2024 – July 2025 |
+| Primary deployment | June 2023 – January 2025 (multiple maintenance cycles) |
 | Deployment position | **Center** (slot 2) in multi-LAPPD running |
-| Status | **Primary LAPPD** through end of 2025 beam year (temporarily removed early 2025) |
+| Status | Retired from active deployment early 2025 (MCP2 degrading); in lab for characterization |
 
 ---
 
@@ -106,8 +106,73 @@ As the center LAPPD in three-LAPPD running (Feng 2026, Ch. 7):
 
 ---
 
+
+---
+
+## Operational History (from Slack)
+
+*Source: ANNIE #lappd-sc, #shift, #sciboone_hall channels, 2023–2025.*
+
+### Pre-deployment: LVHV failure — March 2023
+During final pre-deployment testing at SciBooNE Hall in March 2023, LAPPD #64 suffered an LVHV failure: voltage could be commanded but read back as 0V. Investigation identified chip **U405 had come free from its ground pad**. LAPPD #64 was removed March 23 while LAPPD #63 was reinstalled.
+
+Bucket test at SciBooNE (March 28–31) confirmed the HV worked outside the tank. LAPPD #64 was redeployed **June 1, 2023**, beginning the first true three-LAPPD configuration.
+
+### ACDC assignments (June 2023)
+Confirmed from June 2023 Slack:
+- **ACDC 24** = top board
+- **ACDC 28** = bottom board
+- DAQ: bb4v2, IP 192.168.163.88
+
+New RPi set up at IP 192.168.163.89. Run 4441 (June 23, 2023): LAPPD #64 clearly sees beam peak while LAPPD #40 shows dramatically fewer events.
+
+### Clock timing issues — July 2023
+Amanda Weinstein (July 31, 2023): *"The second ACDC on LAPPD #64 is way off all the time — clearly broken."* (In timing sense — this is the "post-July 2023 random missing ACDC ticks" correction documented in Feng 2026.)
+
+### March 2024: Missing ACDC ticks discussion
+Discussion with Incom's David Greenshields about LAPPD #64 missing ACDC ticks: **22–30% frequency** vs. LAPPD #40 at 10%. This was the primary focus of the missing-ticks investigation documented in Feng 2026.
+
+### Year-end inspection — December 2023
+Removed November 30, 2023 for inspection:
+- Housing: mostly fine; minor corner corrosion; one lost screw
+- **MCP resistances (December 6, 2023):** MCP1 = 13.83 MΩ (Incom: 13.1), MCP2 = 2.98 MΩ (Incom: 4.1)
+- ACDCs fixed: cable ends cut and reseated.
+
+### February 9, 2024: Redeployment
+After bucket testing with new salt bridge (dry resistance ~11 MΩ). Run 4736: *"perfect, no frequent reset problem and no drift"* after ACDC cable swap.
+
+### May 2024: Trigger board failure
+LAPPD #64 trigger board communication lost May 17; BoB swap; removed May 20. Redeployed May 28.
+
+### June 2024 onwards: HV monitoring fluctuations
+LAPPD #64 showed intermittent HV monitoring fluctuations. Power cycling June 25 helped temporarily. The root cause was not definitively identified.
+
+### December 2024: Recovery via threshold adjustment
+December 5, 2024: LAPPD #64 recovered by lowering DAC threshold (DAC limit = 7mV; below that, trigger board produces noise). Marvin confirmed: *"LAPPD 64 is back!!!"*. All three LAPPDs (#64, #58, #39) confirmed simultaneously taking beam data December 11.
+
+### January 30, 2025: Removed from tank
+LAPPD #64 removed January 30, 2025 for investigation of intermittent ACDC detection issues. LAPPD #39 redeployed same day.
+
+### MCP2 degradation confirmed — April 2025
+MCP resistances measured April 17, 2025 (at 0V with DMM):
+- MCP1 = 15.26 MΩ
+- MCP2 = 3.34 MΩ
+
+Trajectory: Incom value 4.1 MΩ → December 2023: 2.98 MΩ → April 2025: 3.34 MΩ. The MCP2 resistance is declining — consistent with C5 high-alkali glass aging.
+
+### June 2025: Mixed MCP glass confirmed
+Cathal Sweeney confirmed from Incom documentation that LAPPD #64 contains **one MCP of C14 glass (low-alkali) + one MCP of C5 glass (high-alkali)**. MCP2 is likely the C5 glass, explaining its degradation.
+
+Deployment plan discussion as of May 2025 noted LAPPD #64 had low event rate (confirmed in Feng 2026 data) and ongoing ACDC issues. ACDC 24 laser testing (November 2025, David Dueñas, DocDB 6478) showed **4 strips dead** connected to ACDC 24, which has known faults.
+
+### Key design finding: Trigger card components
+March 26, 2024: Initial inspection of LAPPD #40's trigger card (which LAPPD #64 shares the same design) found multiple missing components. This was initially alarming but the board is an earlier layout version. U15 chip was confirmed missing regardless.
+
+---
+
 ## Notes for Future Work
 
 - Incom testing documents for LAPPD #64 have not yet been ingested.
-- The nature of the June 2023 hardware problems is not documented in Feng 2026; legacy ANNIE documentation may provide context.
-- The reason for the temporary removal in early 2025 (with LAPPD #39) is not documented in Feng 2026.
+- The June 2023 hardware problem was chip U405 coming free from its ground pad (LVHV failure, 0V readback despite commanded voltage).
+- The temporary removal January 30, 2025 was due to intermittent ACDC detection issues and ongoing mixed-frame data causing monitoring toolchain crashes.
+- Incom testing documents for LAPPD #64 have not yet been ingested.
