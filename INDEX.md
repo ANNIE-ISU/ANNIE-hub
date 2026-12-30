@@ -2,7 +2,7 @@
 
 **Purpose:** This is the primary entry point for all AI agents and human collaborators working on the ANNIE experiment at Iowa State University. Start here. Every article in this knowledge base is reachable from this index.
 
-**Last updated:** 2026-10-26  
+**Last updated:** 2026-12-29  
 **Maintained by:** ANNIE ISU Group (PI: Matt Wetstein, wetstein@iastate.edu)
 
 ---
@@ -24,6 +24,9 @@
 - [Water Cherenkov System](detector/water-cherenkov-detector.md) — tank, water system, fiducial volume
 - [Photon Detection System](detector/photon-detection-system.md) — LAPPDs, PMTs, geometry
 - [Trigger System](detector/trigger-system.md) — trigger logic, timing, veto systems
+- [LAPPD Pedestals](detector/lappd-pedestals.md) — fixed cell offsets, residuals, stability
+- [LAPPD Baseline](detector/lappd-baseline.md) — start-up ramp, discrete levels, channel offsets
+- [LAPPD Ring-Buffer Wraparound](detector/lappd-ring-buffer-wraparound.md) — the stopping-point discontinuity and how to treat it
 
 ### ⚛️ Physics
 *The science ANNIE is designed to measure.*
@@ -38,6 +41,7 @@
 - [Software Overview](software/overview.md) — software ecosystem map
 - [DAQ System](software/daq-system.md) — data acquisition, readout, online monitoring
 - [Simulation Framework](software/simulation-framework.md) — Monte Carlo, geometry, digitization
+- [LAPPD Waveform Cleaning](software/lappd-waveform-cleaning.md) — method, simulator, estimator comparison
 
 ### 📋 Projects
 *Active research threads and completed work.*
@@ -68,6 +72,7 @@
 | Current active work | [Active Projects](projects/active.md) |
 | Who to ask about X | [Roles](people/roles.md) |
 | Why we made a decision | [Decision Log](projects/decisions/) |
+| Cleaning raw LAPPD data | [LAPPD Waveform Cleaning](software/lappd-waveform-cleaning.md) |
 | Software setup | [Software Overview](software/overview.md) |
 
 ---

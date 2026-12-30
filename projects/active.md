@@ -2,7 +2,7 @@
 
 **Domain:** Projects  
 **Links to:** [Timeline & Milestones](timeline.md) · [Completed Projects](completed.md) · [Decision Log](decisions/) · [Roles](../people/roles.md)  
-**Last updated:** 2026-10-26
+**Last updated:** 2026-12-29
 
 ---
 
@@ -40,6 +40,8 @@
 **Status:** 🟡 Needs dedicated effort  
 **Goal:** Characterize and correct systematic artifacts in raw LAPPD data: pedestal miscalibrations, channel offsets, PSEC chip ring-buffer wraparound discontinuity, RF noise uncorrelated with physics events.  
 **Current focus:** Characterizing severity and regularity of each artifact type.  
+**Findings so far:** [Pedestals](../detector/lappd-pedestals.md) · [Baseline](../detector/lappd-baseline.md) · [Wraparound](../detector/lappd-ring-buffer-wraparound.md) · [Method and simulator](../software/lappd-waveform-cleaning.md)  
+**Needs next:** Raw ADC data taken before pedestal subtraction and time alignment.  
 **Depends on:** Nothing — foundational  
 **Enables:** All data-driven work (Threads 1, 4, 5, 6, 7, 8)  
 **Repo:** *[add]*
