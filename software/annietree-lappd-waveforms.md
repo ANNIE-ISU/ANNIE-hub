@@ -48,11 +48,14 @@ Within each block of 60:
 - Pedestals are subtracted and values are in mV, with pulses positive.
 - **Samples are in trigger-aligned order, not physical cell order.** Older code shifted each event so that the trigger rises near aligned sample 4 (LAPPD 39) or 6 (LAPPD 58). See [Three Ways to Order the Samples](../detector/lappd-ring-buffer-wraparound.md#three-ways-to-order-the-samples).
 - Baselines are not removed.
+- The two readout boards appear to have been shifted separately, each using its own trigger edge. The same aligned sample need not mean exactly the same moment on both.
 
 Aligned sample 0 is **not** the start of the recording. For LAPPD 39 the oldest sample is near 114, and time runs 114 → 255, then 0 → 113. Aligned samples 130–159 are therefore *early*, 10–13 ns before the trigger, although their numbers are higher.
 
 ## Recovering the Cell Sequence
 
-> cell = aligned sample + 32 × (last 3 bits of `LAPPD_Timestamp_Raw`) + unknown constant (modulo 256)
+> cell = aligned sample + 32 × (last 3 bits of `LAPPD_Timestamp_Raw`) + extra shift + unknown constant (modulo 256)
 
-This is needed only for trigger-aligned files; raw files already give the cell number. It brings out a repeatable cell pattern on **strips 1–14** and none on strips 15–28. The likely reason is that the two groups are read by different ACDC boards and the file keeps only one board's timestamp. This is an inference. Until it is resolved, residual pedestals on strips 15–28 are untested, not absent.
+**The extra shift is not recorded in the file.** In events with a trigger pulse it varies over about 32 samples from event to event. Events without one do not have it. Leaving it out smears the cell pattern. It can be recovered by matching each event's quiet samples to the [pedestal](../detector/lappd-pedestals.md) pattern across many channels, which gives a clear answer in about 99% of events.
+
+This is needed only for trigger-aligned files; raw files already give the cell number. The formula brings out a repeatable cell pattern on **strips 1–14** and none on strips 15–28. The likely reason is that the two groups are read by different ACDC boards and the file keeps only one board's timestamp. This is an inference. Until it is resolved, residual pedestals on strips 15–28 are untested, not absent.

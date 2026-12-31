@@ -150,6 +150,28 @@ LAPPD #58 showed intermittent data-taking failures in early January 2026. Salt b
 ### ACDC assignments
 From November 2021 Slack discussions — LAPPD #58 was assigned ACDC 23 (top) and ACDC 30 (bottom) **after LAPPD #40's retirement** (these were LAPPD #40's original ACDCs). Swapped order worked from December 2024 onward.
 
+### Strips 18 and 19
+In run 5154 (December 2024), these neighbouring strips each give a signal at only one end:
+
+| | Side 0 | Side 1 |
+|---|---|---|
+| Strip 18 | No signal | Works |
+| Strip 19 | Works, with an echo | No signal |
+
+- **Not simply swapped channels.** With a swap, the two working ends would show nearly the same pulse sizes, as normal strips do (correlation about 0.95). Here it is 0.60.
+- **Echo.** Pulses on strip 19, side 0, have a second bump about 3.5 ns later at roughly 60% of the height. This is consistent with reflection from a disconnected far end. The location of the break is not known.
+- **For analysis:** flag both strips. Neither can give a position from the time difference between its ends.
+
+See [LAPPD Waveform Cleaning](../software/lappd-waveform-cleaning.md).
+
+### Strip ends and reflections
+From run 5154, using pulses that arrive before the trigger pickup, with LAPPD #39 for comparison:
+
+- **Side 1 pulses are wider.** Full width at half height is about 2.05 ns on side 1 and 1.65 ns on side 0, on nearly every strip that works at both ends. On LAPPD #39 both sides give 1.56 ns. Side 1 pulses are usually lower (by up to about 20%), but their area is equal or slightly larger, so charge is not being lost there.
+- **Echo on side 0.** A second bump of about 20% of the pulse height arrives about 3–4 ns after the pulse. Its delay changes with position along the strip as expected for a reflection from the side 1 end. LAPPD #39 shows no comparable echo. The delay suggests that the reflection happens roughly 1 ns beyond the end of the strip, in the connection or readout. This is an estimate.
+- **Strip 7 is weak on side 0:** pulse area is about 0.54 of side 1, compared with 0.85–1.0 on other strips. Side 1 shows an inverted echo of about 20%, consistent with a bad connection at the side 0 end.
+- **Edge strips:** strip 2 has little signal on side 0, strips 27–28 have little on side 1, and strip 1 has too few pulses to judge. LAPPD #39 similarly lacks strips 1–2 on side 0 and 27–28 on side 1.
+
 ### DAC threshold settings
 Default thresholds changed over time for optimal performance:
 - May 2024 initial: DAC0 = 1.233, DAC1 = 1.222, VRef = 2.992V

@@ -37,7 +37,7 @@ Typical (median) peak-to-peak size across the strips on each side:
 
 - It is about twice as large on side 1. Both recorded trigger channels (rows 30 and 59) are on that side. The trigger card is almost certainly on that side too, but this is still to be confirmed.
 - It is largest on the middle strips (above 20 mV on side 1) and nearly absent on some edge strips.
-- It reaches side 0 roughly 1–1.5 ns later than side 1, similar to the time a signal takes to cross the strips. It may be travelling along them.
+- It reaches side 0 roughly 1–2 ns later than side 1, similar to the time a signal takes to cross the strips. It may be travelling along them.
 
 ## Timing
 
@@ -52,6 +52,17 @@ Times are relative to the trigger channel rising through 100 mV; negative means 
 | 0 to at least +10 ns | Wobble swings positive, then negative |
 
 The ~3 ns spread in the pulse-to-trigger delay is what a trigger clocked at 320 MHz would give.
+
+### Timing across the strips
+
+The pickup does not reach all strips at once. This is clearest in the first sharp dip:
+
+- **LAPPD 39, side 1:** it starts about 2.8 ns before the trigger rise on the middle strips, and 1.7–2.0 ns before it near the edges.
+- **LAPPD 58** is similar but less regular.
+- The larger swings that follow are better aligned across strips.
+- Strips 27–28 on side 1 of both LAPPDs, and strips 1 and 19 on side 1 of LAPPD 58, show almost no pickup.
+
+An average over strips therefore blurs the shape and makes it slightly too small. The delays could come from the signal spreading from a point near the middle of side 1, or from different path lengths on the board. This has not been determined.
 
 ## Evidence That It Comes From the Trigger
 

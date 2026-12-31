@@ -46,7 +46,7 @@ Without pedestal subtraction, a 20 mV pulse is hidden by the pattern. Because ne
 
 ## Stability Between Runs Is Not Yet Established
 
-Residuals were stable within run 5154 (see below). For longer periods, the group's experience is that pedestals are fairly stable, but the pedestal files checked so far cannot show it:
+Residuals changed by only about 0.1 mV over 22 hours in run 5154 (see below). For longer periods, the group's experience is that pedestals are fairly stable, but the pedestal files checked so far cannot show it:
 
 - The December 2023 files `Pedestal4.txt` and `Pedestal5.txt` are **byte-identical** to the August 2022 ACDC24 and ACDC28 files. They are copies, not new measurements.
 - The 2025 set for runs 4966–5651 appears to reuse the ACDC24 map as well: its two anomalous channels (13 and 14) have the same means, 223 and 967 counts. This was read from the slides, not checked against the files.
@@ -59,19 +59,25 @@ A residual pedestal is what remains when the calibration file no longer matches 
 
 In the December 2023 files (200 events per board), a repeatable pattern of about 0.4–0.5 mV RMS was found. **Most of it is the glitch at the ring's stopping point, not a pedestal error** (see [Ring-Buffer Wraparound](lappd-ring-buffer-wraparound.md)). Outside that region the pattern is 0.2–0.4 mV RMS, part of which is statistical noise. Those files also appear to be trigger-aligned, which smears anything fixed to a cell, so they do not give a clean measurement of residual pedestals.
 
-### Run 5154: residuals are small and stable
+### Run 5154: residuals are larger than first reported
 
-Residual patterns were measured on strips 1–14 of LAPPDs 39 and 58, after removing the baseline and [trigger pickup](lappd-trigger-pickup.md) and undoing the file's trigger alignment to recover the cell sequence:
+**Correction:** this page earlier gave 0.13 mV (LAPPD 39) and 0.18 mV (LAPPD 58), with no drift. Those values were too small. The processed file had been shifted by an extra, unrecorded amount in each event, which smeared the pattern (see [Recovering the Cell Sequence](../software/annietree-lappd-waveforms.md#recovering-the-cell-sequence)).
+
+With that shift recovered, for strips 1–14 and using only quiet samples before the pulses and [trigger pickup](lappd-trigger-pickup.md):
 
 | | LAPPD 39 | LAPPD 58 |
 |---|---|---|
-| Residual pattern (RMS) | 0.13 mV | 0.18 mV |
-| Change between 3–4 hour blocks over 22 hours | None seen (sensitivity ~0.07 mV) | None seen (sensitivity ~0.12 mV) |
+| Residual pattern (RMS) | 0.62 mV | 1.03 mV |
+| Quiet-period noise before → after correction | 0.98 → 0.75 mV | 1.37 → 0.79 mV |
+| Channels improved | 27 of 27 | 26 of 26 |
+| Drift over 22 hours | About 0.10 mV | Similar late in the run, but weaker evidence (about a 1 in 20 chance of arising randomly) |
+| Difference between low- and high-baseline events | About 0.13 mV | About 0.31 mV |
 
-- Correcting for these patterns barely changes the waveforms.
-- Baseline shifts do not bias the result if each trace's baseline is subtracted first: adding random 5 mV shifts changed the pattern by less than 0.0001 mV.
-- Patterns learned from low- and high-baseline events differ by about 0.12 mV, more clearly in LAPPD 39. Very large events may be responsible, so consider leaving them out.
-- This covers only what remains after the original pedestal subtraction, in one run. Strips 15–28 are untested because their cell order could not be recovered (see [LAPPD Waveforms in ANNIETree](../software/annietree-lappd-waveforms.md)).
+- The noise values are for events not used to learn the pattern. Shifting the pattern by 7 cells makes the noise worse, so the improvement is specific to the correct cells.
+- The value for each cell is the median over events. A clipped mean gives nearly the same result.
+- The cause of the difference between low- and high-baseline events is unknown.
+- The pattern in events with no trigger pulse only partly matches this one (correlation 0.44 and 0.67). This is unexplained.
+- This covers only what remains after the original pedestal subtraction, in one run. Strips 15–28 have not been corrected or tested. An exploratory match using only their own channels suggests that a pattern can be recovered there too.
 
 ## How to Measure Drift
 

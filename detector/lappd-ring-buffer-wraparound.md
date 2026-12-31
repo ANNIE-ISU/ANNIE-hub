@@ -38,6 +38,22 @@ sources:
 
 The sizes in the table are from Angelico 2020, measured on Rev B ACDC boards (one channel there gave 480 ps). ANNIE's deployed boards are also Rev B.
 
+## How the Recording Stops
+
+The chips do not start fresh for each event. They write around the ring continuously, one lap every 25 ns, in step with the board clock. When a trigger arrives, writing stops. Cells before the stopping point hold the current lap, and cells after it still hold the previous one.
+
+```
+            cell 0                               cell 255
+Chip A:     |== this lap ==========|-- previous lap --|
+                                   ^ stopped here
+Chip B:     |== this lap ===============|- prev. lap -|
+                                        ^ stopped here
+```
+
+The clock sets *when* each cell samples. The stop signal sets only *which cell is written last*. Chips that share a clock can therefore stop at different cells and still agree on time. What goes wrong is at the seam: a sample assigned to the wrong side is misplaced by a full 25 ns lap.
+
+**Stopping point and starting line are different.** The *stopping point* is where recording ended. The *starting line* is where the cleaning code begins reading. The code places it 0.6–1.1 ns after the usual stopping point on the trigger channel, to stay clear of the seam. The samples between the two are really the oldest, but end up last in the time-ordered trace.
+
 ## Three Ways to Order the Samples
 
 The same 256 samples can be listed in three different orders. These pages use the terms below; a bare "sample number" is ambiguous.
@@ -87,10 +103,35 @@ All sample numbers in this section are **trigger-aligned**, not cell numbers.
 **Run 5154, all events.** These samples had already been shifted to line up the trigger edge, so the stopping point stays in nearly the same place:
 
 - **LAPPD 39:** near sample 113, varying by a few samples.
-- **LAPPD 58:** near sample 125. This is less certain, because the trigger pulse often ends before it.
+- **LAPPD 58:** near sample 125. The trigger pulse usually ends first, so the drop is visible in only about 22% of trigger events. The [strips can be used instead](../software/lappd-waveform-cleaning.md#finding-the-stopping-point-from-the-strips).
+- These positions are for the trigger channel. Strips stop at slightly different points; see below.
 - The trigger rises at sample 3.8 (LAPPD 39) and 6.1 (LAPPD 58), and stays within about ±0.7 samples in 90% of events.
 - Read in time order, from the oldest sample to the newest, most pulses come about 8 ns before the trigger they caused, as expected.
-- Undoing the shift with the last 3 timestamp bits × 32 brings out a repeatable cell pattern on strips 1–14. This supports the 8-bin rule above, at least for one readout board.
+- Undoing the shift with the last 3 timestamp bits × 32, plus a further shift recovered from the data ([details](../software/annietree-lappd-waveforms.md#recovering-the-cell-sequence)), brings out a repeatable cell pattern on strips 1–14. This supports the 8-bin rule above, at least for one readout board.
+
+### The stopping point differs from chip to chip
+
+In run 5154, strips fall into blocks that stop together, within about one sample. Each block matches the channels of one six-channel PSEC4 chip. Usual stopping point, in samples (about 0.1 ns) relative to the drop on the same board's trigger channel:
+
+| Board | Side 0 strips | Side 1 strips | LAPPD 39 | LAPPD 58 |
+|---|---|---|---|---|
+| 0 | 1–4 | – | −5 | −5 |
+| 0 | 5–10 | – | −2 | −3 |
+| 0 | 11–14 | 13–14 | −7 | −9 |
+| 0 | – | 1–6 | +10 | +6 |
+| 0 | – | 7–12 | −2 | −4 |
+| 1 | 15–16 | 15–18 | −9 | −6 |
+| 1 | 17–22 | – | −4 | −2 |
+| 1 | 23–28 | – | +8 | +7 |
+| 1 | – | 19–24 | −2 | −2 |
+| 1 | – | 25–28 | −5 | −5 |
+
+- **The chip pattern is fixed.** Each chip was found within one sample of its usual position in 87–97% of events on LAPPD 39 and 76–89% on LAPPD 58, where the jump is harder to measure.
+- **The board's stopping point moves from event to event** by a few samples, and differently for the two boards. See [Tracking the offset between boards](../software/lappd-waveform-cleaning.md#tracking-the-offset-between-boards).
+- **Pulse times do not follow the chip pattern.** The stopping point changes by up to 12 samples between neighbouring strips, with no matching step in the arrival of pulses shared by those strips. This supports the chips being in step. Fixed differences of about a sample are not ruled out.
+- **Between boards this has not been shown.** It is not known whether cell 0 means the same moment on both.
+
+The chip and board groupings are inferred from the data and should be checked against the ACDC channel map. A likely cause is that the stop signal reaches each chip at a different time, but this is not confirmed. In 2D displays, the pattern appears as a ragged edge at the end of the window.
 
 **December 2023 laser and no-laser files** (200 events per board):
 
@@ -107,7 +148,7 @@ These traces had already been processed and trigger-aligned, so the behaviour in
 1. **Subtract pedestals first**, in physical cell order. Reversing this order caused spurious structure in 2020.
 2. **Find the stopping point** from the bin and fixed offset, and check it against the sharp step in the trigger channel.
 3. **Put the trace in time order**, from the oldest sample to the newest. The corrupted samples are then at the end.
-4. **Exclude about the 16 newest samples** (6% of the window). Subtracting an average glitch may recover some of them, but they are noisier, and a pulse cut off there cannot be repaired.
+4. **Exclude about the 16 newest samples** (6% of the window), counted from each chip's own stopping point. Subtracting an average glitch may recover some of them, but they are noisier, and a pulse cut off there cannot be repaired.
 5. **Treat 255 → 0 as a timing correction**, measured for each channel with sine-wave calibration data (Angelico 2020, App. B).
 
 **Aligning raw files.** Raw files will be in cell order, which is what cell-fixed corrections need, but the [trigger pickup](lappd-trigger-pickup.md) needs events lined up relative to each other. This is an internal alignment and does not define absolute time. Two methods are available: the timestamp bits plus fixed offset, or the trigger channel's 100 mV rise, searched around the ring because it can cross 255 → 0. Using the bits and checking them against the edge would also measure the fixed offset for each board.
@@ -124,3 +165,5 @@ To check, histogram pulse peaks and stopping points by physical cell number. The
 
 - What is the fixed offset for each board and firmware version in use?
 - Is the trigger still clocked at 320 MHz?
+- Why do the chips stop at different points, and does the inferred grouping match the ACDC channel map?
+- Are the clocks of the two boards in step?
