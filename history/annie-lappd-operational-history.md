@@ -475,6 +475,7 @@ Yue Feng implemented a CSV configuration in `LAPPDLoadStore` (October 2025) to m
 |--------|------|
 | Matt Wetstein (mattw) | PI, Iowa State; major decisions, final deployment approvals |
 | Amanda Weinstein | PI, ISU; analysis oversight, operational decisions |
+| Julie He | FNAL grad student; primary LAPPD hardware integration, Lab 6 test stand, waterproof housing assembly and deployment 2020–2022 |
 | Yue Feng | Grad student, ISU; data processing, event building, timing analysis |
 | Cathal Sweeney | Onsite crew lead; most day-to-day LAPPD operations 2023–2026 |
 | Marvin Ascencio Sosa | Onsite crew; LAPPD operations, DAQ |
