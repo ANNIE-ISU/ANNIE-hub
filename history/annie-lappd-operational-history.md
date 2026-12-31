@@ -1,12 +1,14 @@
 # ANNIE LAPPD Operational History
 
-*Extracted from ANNIE Slack (#lappd-sc, #shift, #sciboone_hall, #general, 2017–2026) and Feng 2026 dissertation. Compiled December 2026.*
+*Extracted from ANNIE Slack (#lappd-sc, #shift, #sciboone_hall, #general, 2016–2026) and Feng 2026 dissertation. Compiled December 2026.*
 
 ---
 
 ## Overview
 
 The ANNIE experiment has deployed Large-Area Picosecond Photodetectors (LAPPDs) in its water Cherenkov tank at SciBooNE Hall (Fermilab, BNB). This document records the chronological operational history of each LAPPD unit, with an emphasis on deployment experiences, failure modes, maintenance actions, and lessons learned. It is intended to serve future operators as a guide to recurring issues and best practices.
+
+This document covers the full arc of ANNIE LAPPD work: from the R&D and commissioning phase (2016–2022) that produced the first-ever underwater LAPPD deployment, through all operational eras in the ANNIE tank.
 
 **Units deployed (in order of first deployment):**
 - LAPPD #40 (high-alkali C5 glass) — March 2022–December 2023; returned to Incom
@@ -22,6 +24,127 @@ The ANNIE experiment has deployed Large-Area Picosecond Photodetectors (LAPPDs) 
 | 1 | Lower-left | #39 |
 | 2 | Center | #64 |
 | 3 | Upper-right | #58 |
+
+---
+
+---
+
+## Era 0: R&D, Integration, and Commissioning (2016–2022)
+
+The first LAPPD deployment in a physics detector anywhere in the world required six years of continuous work: developing bespoke electronics, inventing a waterproof packaging concept (the PAL — Packaged ANNIE LAPPD), iterating through multiple hardware generations, and commissioning the system step by step from individual chips to full in-water operation. This era is documented here in full because the challenges encountered and solved form the foundation of all subsequent operational knowledge.
+
+### ANNIE Phase I and Early LAPPD Planning (2016–2018)
+
+ANNIE's Phase I deployment at SciBooNE Hall (Fermilab) established the site infrastructure: VME crates, beam-synchronized trigger electronics, water system, and shift operations. The BNB neutrino beam at Fermilab had been running since the MiniBooNE era, and SciBooNE Hall provided the water Cherenkov tank that would become ANNIE's physics detector.
+
+The LAPPD (Large-Area Picosecond Photodetector) technology, developed at Argonne National Laboratory and commercialized by Incom Inc., promised centimeter-scale position resolution and ~50 ps timing in a 20×20 cm² format — transformative capabilities for a water Cherenkov detector. ANNIE became the first experiment to commit to deploying LAPPDs in a real physics environment.
+
+The **#lappd-sc** (LAPPD Slow Control) Slack channel was created in September 2018 for "ANNIE LAPPD Slow Control board development," marking the formal beginning of the hardware program.
+
+### ACDC Electronics Development and First SciBooNE Tests (2019–2020)
+
+The ACDC (Analog Capture and Digitization Circuit) was the custom readout board designed to instrument ANNIE's LAPPDs. Each ACDC contains five PSEC4 analog sampling chips, each with 32 channels operating at 10.24 GSa/s and 256 deep samples (yielding a ~25 ns capture window per trigger). The companion ACC (ACDC Controller Card) handles communications and timing distribution.
+
+By 2019, early ACDC boards were being tested at SciBooNE Hall alongside the main ANNIE DAQ, and the team began characterizing cables and planning the system layout for the full detector.
+
+In **September 2020**, the QE map of LAPPD #63 was processed by Bernhard Rotter (UK team), and planning began for the first physical panel deployment. A key early decision was to test the waterproof housing with the bottom slot first (greater pressure), to validate water-tightness before committing to live electronics.
+
+On **October 26, 2020**, the LAPPD waterproof housing was lowered into the ANNIE tank for the first time — an empty housing, deployed through the mail slot in the tank lid, to validate the mechanical fit and sealing. The team called this a *"historic moment."* Fermilab access approvals (HA documents) were obtained from Michelle, Raymond Lewis, Josh Frieman, and Anna at PPD/ND. A parallel HA for future LAPPD swaps was also approved at this time.
+
+### First Laser Pulses in the Dark Box (November 2020)
+
+In **November 2020**, the team achieved a critical milestone: the first laser pulses read out from LAPPD #40 using the PSEC readout in the Lab 6 dark room. This confirmed the full signal chain — laser → LAPPD window → MCP photoelectron multiplication → stripline pickup → ACDC digitization → computer. David Greenshields (University of Warwick/Incom) provided firmware support for ACDC commissioning remotely throughout this period.
+
+Detailed PSEC calibration work followed in **December 2020**: pedestal measurements (per-cell pedestals required for all 256 PSEC cells), signal injection tests, and verification of LAPPD #40 operation at 950 V across each MCP with 50 V across the photocathode-to-MCP gap. The ACDC firmware required careful initialization of clock and timing signals; operating without an external PPS signal caused subtle synchronization issues that would recur in various forms throughout ANNIE's operational history.
+
+### ToolDAQ Integration and RPi Infrastructure (January–April 2021)
+
+ANNIE's DAQ was built around the **ToolDAQ** framework (developed by B. Richards, University of Warwick), and integrating the LAPPD stream required careful software engineering alongside the hardware work.
+
+On **January 19, 2021**, the Raspberry Pi LAPPD slow control software was installed and 100 events were successfully taken in ToolDAQ — the first digitized LAPPD data captured within the ANNIE software framework.
+
+In **February 2021**, the LVHV (Low Voltage / High Voltage) board was integrated into the bench-top test setup. The LVHV consolidates the power delivery, slow control, and signal routing for the entire LAPPD subsystem, delivering high voltage to the MCPs and low voltage to the ACDC boards through a single waterproof cable entry.
+
+**LAPPD #40 was delivered to Lab 6 (Fermilab) on April 16, 2021**, beginning the full integration phase where all system components — LAPPD, trigger board, analog pickup board, two ACDC cards, LVHV board, and RPi — would be assembled and tested together.
+
+On **April 12, 2021**, a key software milestone: "Successfully readout an ACDC card with two RPis in ToolDAQ!" — confirming that the multi-board readout scheme would work.
+
+By **May 19, 2021**, the team had confirmed possession of LAPPDs #40, #58, #63, #25, and #31 at Fermilab, providing a pool of units for commissioning.
+
+### Waterproof Cable Grounding Challenges (May–June 2021)
+
+The transition from bench-top (open-air) to deployed-in-water operation required the signals, power, and ground connections to pass through a 7-meter waterproof cable (Falmat cable with MacArtney connectors on the wet end, Amphenol connectors on the dry end). This introduced a new failure mode that would occupy the team for months.
+
+When the ACDC boards were powered through the waterproof cable, the ground reference at the ACDC was elevated relative to the surface ground by approximately **270 mV** (rising to ~400 mV with both ACDCs and HV on simultaneously). This "ground offset" caused the LVDS communication chips (which require precise differential voltage levels) to fail intermittently, and in some cases damaged ACC ports.
+
+Investigation revealed that:
+- The Falmat cable had non-negligible resistance on both power and ground conductors
+- With two ACDCs and HV ramped, the total ground lift was ~400 mV — large enough to violate LVDS voltage margins
+- An ACC port (#2) failed during load testing, taking ACDC #25 out of service
+
+David Greenshields provided firmware v3 (synchronous ACC-ACDC communications at 40 Mbps) with improved timing robustness. Electronics were shipped to the UK (Warwick) test stand for parallel firmware development, allowing hardware changes and firmware fixes to proceed concurrently across two continents.
+
+### PAL Assembly and Full System Integration (July–October 2021)
+
+By July 2021, the full cable pinout was documented in a shared Google Spreadsheet (high-density waterproof cable pinout, Amphenol/MacArtney connectors), and the **LAPPD System Manual** was created as a Google Doc (July 16, 2021) — a comprehensive reference for the LAPPD assembly, operation, and cable routing.
+
+In **August 2021**, LAPPD #40 was powered to its operating voltage of **2310 V** in the Lab 6 dark box and operated with both ACDC cards. Self-trigger commissioning proceeded through September:
+
+- August 10: LVHV schematic finalized; beam gate signal design confirmed (AC-coupled LVDS path with DC-coupled backup)
+- August 18: LAPPD #40 successfully ramped to 2310 V (operating voltage from resistive divider spreadsheet)
+- **October 8, 2021**: First successful self-trigger with beam gate in ACDC firmware v.a310 — laser pointed at strip 12 on the LAPPD, self-trigger signal arriving ~8 ns after laser signal. This validated the core trigger chain.
+
+October also saw completion of the Fermilab Safety documentation (ORC, SOP, ES&H approvals) for laser operation at SciBooNE Hall — a prerequisite for deploying any optical fiber or laser into the ANNIE tank area.
+
+### LVHV Board Bring-Up and Final Commissioning (November 2021)
+
+The two production LVHV boards for LAPPD #40 (designated #1 and #2) arrived at Fermilab on **November 4, 2021** and underwent intensive testing:
+
+- **November 3, 2021**: Both boards passed a 22-hour burn-in test at 2400 V (exceeding operating voltage) with HV readback within 1–3% accuracy. This was the longest continuous powered test to date.
+- **November 7, 2021**: LVDS communication failure traced to wrong LVDS chip voltage: the SY58605U chips required 2.5 V but were receiving 1.8 V. Corrected by Paul Stucky (UC Davis) with reworked components.
+- **November 10, 2021**: **First successful data taking over the full 7-meter waterproof cable with both ACDC boards detected** — 20,000+ acquisitions taken; both ACDCs confirmed functional.
+
+The waterproof cable communications test on November 10 was a turning point: for the first time, the complete system (ACC → LVHV → 7m waterproof cable → ACDC → LAPPD) worked as an integrated unit, end-to-end.
+
+### Beam Gate Signal Resolution (December 2021)
+
+One final major obstacle remained before deployment: the beam gate signal path through the LVHV board. The beam gate (a timing pulse synchronized with BNB spill arrivals) had to be transmitted through the same waterproof cable bundle as the LVDS communications, raising concerns about cross-talk and signal integrity.
+
+The original AC-coupled beam gate path was found to introduce periodic noise that the ACDC misinterpreted. After extensive signal tracing and board rework by Paul Stucky and Bernhard Rotter:
+
+- **December 17, 2021**: "We've got beam gate going through the fully remediated cable!" — the DC-coupled beam gate path (implemented via a 0R resistor bypass on the LVHV board) worked cleanly.
+- **December 18, 2021**: Full system operated with LAPPD powered; laser confirmed through the complete waterproof cable system; trigger board signal captured in ACDC data.
+
+By **January 11, 2022**, Amanda Weinstein wrote: *"Data taking with the complete system is starting to almost look routine!"* — signaling that the system had crossed from development to operations.
+
+On **January 14, 2022**, the team measured the **first transit time spread with the full system** — a key performance metric that showed the LAPPD timing resolution was preserved through the ACDC readout chain.
+
+### Housing Assembly and Water Testing (February–March 2022)
+
+The last phase before deployment was qualifying the complete PAL (Packaged ANNIE LAPPD) assembly for underwater operation:
+
+- **February 7, 2022**: Overnight soak test of the waterproof housing (empty) confirmed zero humidity ingress. "Inside is as dry as dust."
+- **February 21, 2022**: LAPPD #40 was sealed inside the waterproof housing. The housing included the LAPPD, trigger board, analog pickup board, two ACDC cards (ACDCs #23 and #30), LVHV board, leak sensor, silica gel desiccant packets, and two humidity/temperature monitors.
+- **March 1, 2022**: Housing sealed with all slow-control instrumentation; leak sensor verified functional (single drop of water caused immediate resistance change in breakout box monitoring).
+- **March 2, 2022**: LAPPD #40 in its sealed housing was submerged in a bucket (portable dark box filled with water) at Lab 6, with an LED in front. Data was successfully taken. This was **the first time an LAPPD had ever been operated underwater** — anywhere. Amanda Weinstein confirmed: *"BTW, this is the first time an LAPPD has been operated under water….ever."*
+
+Transportation to SciBooNE Hall began March 3, 2022. The LAPPD module required two people to lower: one carried the housing, one managed the cables.
+
+A test deployment using a spare (empty) housing confirmed that the mechanical clearances inside the ANNIE tank were acceptable, with washers added to increase the standoff from the PVC panel mount to allow water circulation for cooling.
+
+### First Deployment in the ANNIE Tank (March 29–30, 2022)
+
+After six years of R&D and over a year of full-system integration, LAPPD #40 was **deployed in the ANNIE tank on March 29–30, 2022** — the first LAPPD ever operated inside a physics neutrino detector.
+
+Pre-deployment verification included slow control checkout, temperature monitoring calibration, salt bridge resistance verification, and DAQ integration with the full ANNIE trigger chain. The deployment required multiple teams working in coordination: hardware at SciBooNE Hall, remote DAQ support, and slow control monitoring.
+
+The housing was lowered through the mail slot in the ANNIE tank lid, bolted to the PVC panel, and the waterproof cables routed up and out to the breakout box and DAQ rack on the main floor.
+
+By **April 11–14, 2022**, LAPPD #40 was confirmed taking data with beam, with beam-on runs showing measurably higher rates than beam-off runs — confirming detection of neutrino-induced interactions.
+
+On **April 15, 2022**, Matt Wetstein announced in #general: ***"first neutrinos ever seen on an LAPPD."*** This milestone marked the successful conclusion of the R&D phase and the beginning of ANNIE's physics program with LAPPD detectors.
+
+---
 
 ---
 
